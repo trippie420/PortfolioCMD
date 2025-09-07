@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TRIPPIE — Portfolio</title>
+  <meta name="description" content="Portfolio de TRIPPIE" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E%24%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #0b0f0c;
+      --text: #98ff98;
+      --accent: #7cfc00;
+      --muted: rgba(152,255,152,0.6);
+      --panel: rgba(0,0,0,0.16);
+      --border: rgba(255,255,255,0.08);
+      --shadow: inset 0 0 40px rgba(0,0,0,0.35);
+      --caret: #98ff98;
+    }
+    [data-theme="light"] {
+      --bg: #f3f4f6;
+      --text: #1f2937;
+      --accent: #166534;
+      --muted: rgba(31,41,55,0.7);
+      --panel: rgba(255,255,255,0.85);
+      --border: rgba(0,0,0,0.06);
+      --shadow: inset 0 0 30px rgba(0,0,0,0.05);
+      --caret: #166534;
+    }
+    [data-theme="cyber"] {
+      --bg: #0a0a12;
+      --text: #a1a1ff;
+      --accent: #7dd3fc;
+      --muted: rgba(161,161,255,0.7);
+      --panel: rgba(20,20,40,0.6);
+      --border: rgba(125,211,252,0.12);
+      --shadow: inset 0 0 40px rgba(125,211,252,0.15);
+      --caret: #7dd3fc;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      background-color: var(--bg);
+      background-image: radial-gradient(1200px 600px at 50% -10%, rgba(255,255,255,0.04), transparent);
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      color: var(--text);
+    }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 24px; }
+    header { display: flex; gap: 12px; align-items: center; opacity: .9; margin-bottom: 12px; }
+    .badge { width: 40px; height: 40px; border-radius: 50%; border: 1px solid currentColor; display: grid; place-items: center; }
+    .title { color: var(--accent); font-size: 20px; }
+    .subtitle { font-size: 12px; color: var(--muted); }
+
+    .panel {
+      min-height: 60vh;
+      padding: 18px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(4px);
+      position: relative;
+    }
+    #output { white-space: pre-wrap; word-wrap: break-word; line-height: 1.4; font-size: 14px; }
+    .line { margin: 6px 0; }
+
+    .prompt { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
+    .host { color: var(--accent); }
+    .path { color: var(--muted); }
+    input.cmd {
+      flex: 1; background: transparent; border: none; outline: none; color: var(--text);
+      caret-color: var(--caret); font: inherit; padding: 4px 6px;
+    }
+    a { color: var(--accent); text-decoration: underline dotted; }
+    a:hover { text-decoration-style: solid; }
+
+    footer { margin-top: 12px; font-size: 12px; color: var(--muted); }
+
+    @keyframes scanlines { to { background-position: 0 4px; } }
+    .panel:after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image: linear-gradient(rgba(255,255,255,0.02) 50%, transparent 50%);
+      background-size: 100% 4px;
+      animation: scanlines 1s linear infinite;
+      opacity: .08;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="badge">$</div>
+      <div>
+        <div class="title">TRIPPIE — Portfolio</div>
+        <div class="subtitle">Tape <u>help</u> pour commencer • Thème: <span id="theme-name">matrix</span></div>
+      </div>
+    </header>
+
+    <main class="panel">
+      <div id="output" aria-live="polite"></div>
+      <div class="prompt">
+        <span class="host">trippie@localhost</span><span>:</span><span class="path">~</span><span>$</span>
+        <input id="cmd" class="cmd" placeholder="type a command and hit enter" autocomplete="off" spellcheck="false" />
+      </div>
+    </main>
+
+    <footer>© <span id="year"></span> TRIPPIE — BIG 420. Commande: <code>theme matrix|light|cyber</code>.</footer>
+  </div>
+
+<script>
+(function(){
+  const elOut = document.getElementById('output');
+  const input = document.getElementById('cmd');
+  const themeName = document.getElementById('theme-name');
+  const year = document.getElementById('year');
+  year.textContent = new Date().getFullYear();
+
+  const COMMANDS = ['help','about','skills','projects','contact','social','cv','ascii','theme','clear','pdp'];
+  const THEMES = ['matrix','light','cyber'];
+  const MOTD = [ 'Bienvenue sur le portfolio de TRIPPIE.', 'Tape `help` pour la liste des commandes.' ];
+  const ASCII = `      _______\n     / _____ \\n    / / ___ \\ \\
+   | | / _ \\ | |\n   | || (_) || |\n   | | \\\___/ | |\n    \\ \\_____/_/\n     \\_______/`;
+
+  const projects = [
+    { name: 'LxryShp Bot (GitHub)', desc: "Code source et développement du bot disponible sur GitHub.", link: 'https://github.com/trippie420/PCInside', tags: ['GitHub','Bot','Code'] },
+    { name: 'PerfBoost Auto-Profil', desc: "Outil Windows qui applique des profils d'optimisation CPU/GPU/RAM selon le jeu lancé.", link: '#', tags: ['Windows','Optimisation','Gaming'] },
+    { name: 'Bot Discord CS2 Stats', desc: 'Commande !cs2stats + graphiques et sauvegarde des SteamID.', link: '#', tags: ['Discord','CS2','Node/Python'] },
+    { name: 'Site Vente de composants informatique', desc: 'Configurateur de PC, qui recherche le meilleur rapport qualité prix', link: 'https://github.com/trippie420/PCInside', tags: ['NextJS','TailWind','React', 'TypeScript'] },
+    { name: 'Extension pour optimiser les prompts', desc: 'Trouvez le prompt qui vous seras utile en quelque clics', link: '#', tags: ['JS','HTML'] },
+    { name: 'Bot music (Discord)', desc: 'Mettez vos musiques préférées dans vos vocaux', link: '#', tags: ['Node.JS'] },
+    { name: 'WildGrounds', desc: 'Jeux ou vous devez gérer un camping en aidant les voyageurs', link: '#', tags: ['C++','UE5'] },
+  ];
+  const socials = [
+    { label: 'GitHub', url: 'https://github.com/trippie420' },
+    { label: 'Twitch', url: 'https://www.twitch.tv/bigtrippie420l' },
+    { label: 'Twitter', url: 'https://x.com/bigtrippie420' },
+  ];
+
+  let history = [];
+  let histIndex = -1;
+
+  function print(text=''){
+    const line = document.createElement('div');
+    line.className = 'line';
+    line.textContent = text;
+    elOut.appendChild(line);
+    elOut.scrollTop = elOut.scrollHeight;
+  }
+  function printHTML(html){
+    const line = document.createElement('div');
+    line.className = 'line';
+    line.innerHTML = html;
+    elOut.appendChild(line);
+    elOut.scrollTop = elOut.scrollHeight;
+  }
+  async function typeLines(lines){
+    for(const t of lines){ await typeLine(t); }
+  }
+  function typeLine(text){
+    return new Promise(res=>{
+      const line = document.createElement('div');
+      line.className = 'line';
+      elOut.appendChild(line);
+      let i=0;
+      const id = setInterval(()=>{
+        line.textContent = text.slice(0,++i);
+        elOut.scrollTop = elOut.scrollHeight;
+        if(i>=text.length){ clearInterval(id); res(); }
+      }, 8);
+    })
+  }
+
+  function run(raw){
+    const cmd = raw.trim(); if(!cmd) return;
+    history.unshift(cmd); histIndex = -1;
+    print('$ ' + cmd);
+
+    const [base, ...rest] = cmd.split(/\s+/);
+    const arg = rest.join(' ');
+
+    switch((base||'').toLowerCase()){
+      case 'help':
+        print('Commandes disponibles:\n' + COMMANDS.map(c=>'  - '+c).join('\n'));
+        print('Astuce: Tab = autocomplete, ↑/↓ = historique');
+        break;
+      case 'about':
+        print(`Nom: TRIPPIE
+     À propos:
+     Développeur polyvalent et passionné par la performance.
+     J'optimise les PC pour le gaming, je crée des bots (Discord,
+     Minecraft, Telegram), des sites web, jeux, applications, scripts
+     et extensions. Je bricole aussi en électronique (ESP32, Ambilight, réparations éléctronique).
+     Curieux et créatif, je cherche toujours à repousser les limites
+     des machines et à rendre les outils plus simples et efficaces.`);
+        break;
+      case 'skills':
+        print(`Compétences:\n  - Windows tuning: services, drivers, bios, NVIDIA Panel\n  - Python: bots, scraping, réseau, CLI\n  - JS/TS: bots Discord, front, API\n  - Unity (C#): prototypage\n  - ESP32/IoT: Marauder, LoRa, RFID/NFC, CAN Bus\n  - DevOps léger: packaging portable, scripts\nOutils: Git, Node, Tailwind, PyQt5`);
+        break;
+      case 'projects':
+        print('Projets:');
+        projects.forEach((p,i)=>{
+          printHTML(`${i+1}. ${p.name}<br>
+             ${p.desc}<br>
+             ${p.tags.map(t=>'#'+t).join(' ')}<br>
+             <a href="${p.link}" target="_blank">${p.link}</a>`);
+        });
+        break;
+      case 'contact':
+        print(`Contact:\n  Email: trippie13014@proton.me\n  Discord: @trippiend420\n`);
+        break;
+      case 'social':
+        print('Réseaux:');
+        socials.forEach(s=>printHTML(`${s.label}: <a href="${s.url}" target="_blank">${s.url}</a>`));
+        break;
+      case 'cv':
+        printHTML('CV: <a href="" target="_blank">SOON</a>');
+        break;
+      case 'ascii':
+        print(ASCII);
+        break;
+      case 'theme':
+        setTheme(arg);
+        break;
+      case 'pdp':
+        printHTML(`<img src="IMG_3150.png" alt="TRIPPIE Logo" style="max-width:200px;border-radius:12px;display:block;margin:10px auto;">`);
+        break;
+      case 'clear':
+        elOut.innerHTML='';
+        break;
+      default:
+        print(`Commande inconnue: ${base}. Tape \`help\`.`);
+    }
+  }
+
+  function setTheme(name){
+    if(!name){
+      print('Thèmes disponibles: ' + THEMES.join(', '));
+      return;
+    }
+    name = name.toLowerCase();
+    if(!THEMES.includes(name)){
+      print('Thème inconnu. Utilise: ' + THEMES.join(', '));
+      return;
+    }
+    document.documentElement.setAttribute('data-theme', name==='matrix'?'':name);
+    themeName.textContent = name;
+    print('Thème changé: ' + name);
+  }
+
+  input.addEventListener('keydown', (e)=>{
+    if(e.key==='Enter'){
+      run(input.value);
+      input.value='';
+    } else if(e.key==='Tab'){
+      e.preventDefault();
+      const m = COMMANDS.find(c=>c.startsWith(input.value));
+      if(m) input.value = m;
+    } else if(e.key==='ArrowUp'){
+      e.preventDefault();
+      const next = Math.min(history.length-1, histIndex+1);
+      if(next>=0 && history[next]){ histIndex = next; input.value = history[next]; }
+    } else if(e.key==='ArrowDown'){
+      e.preventDefault();
+      const next = Math.max(-1, histIndex-1); histIndex = next; input.value = next===-1?'':history[next]||'';
+    }
+  });
+  window.addEventListener('keydown', ()=> input.focus());
+
+  (async function boot(){
+    input.focus();
+    await typeLines(MOTD);
+  })();
+})();
+</script>
+</body>
+</html>
